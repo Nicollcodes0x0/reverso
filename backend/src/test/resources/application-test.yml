@@ -1,0 +1,27 @@
+# Pruebas automatizadas: H2 en memoria en modo PostgreSQL, sin datos semilla.
+spring:
+  config:
+    import: ""
+  datasource:
+    url: jdbc:h2:mem:reverso;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  data:
+    mongodb:
+      # Puerto cerrado a propósito: las pruebas comprueban que la app funciona sin MongoDB.
+      uri: mongodb://localhost:1/pruebas?serverSelectionTimeoutMS=200&connectTimeoutMS=200
+reverso:
+  ia:
+    local:
+      url: http://localhost:1
+    premium:
+      codigo: CODIGO-PRUEBA
+    limites:
+      gratis-estudiante: 2
+  jwt:
+    secret: clave-solo-para-pruebas-automatizadas-0123456789
+  semilla:
+    habilitada: false
