@@ -1,0 +1,12 @@
+# Perfil de desarrollo: crea las tablas automáticamente, carga datos de demostración
+# y muestra el SQL en el log para comprobar que no hay consultas N+1.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+logging:
+  level:
+    org.hibernate.SQL: debug
+reverso:
+  semilla:
+    habilitada: true

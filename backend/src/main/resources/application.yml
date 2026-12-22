@@ -1,0 +1,79 @@
+# Configuración común. Las credenciales llegan SIEMPRE por variables de entorno
+# (archivo .env en la raíz del repositorio, ver .env.example).
+spring:
+  application:
+    name: reverso
+  profiles:
+    default: dev
+  config:
+    # Permite correr el backend con ./mvnw leyendo el mismo .env que usa Docker Compose.
+    import: "optional:file:../.env[.properties],optional:file:.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/reverso}
+    username: ${DB_USER:reverso}
+    password: ${DB_PASSWORD}
+    hikari:
+      # 10 conexiones bastan para un curso de 40 estudiantes con peticiones cortas.
+      maximum-pool-size: 10
+      minimum-idle: 2
+      # Si la base no responde en 20 s, falla rápido en vez de colgar la petición.
+      connection-timeout: 20000
+      # Libera conexiones inactivas después de 5 minutos.
+      idle-timeout: 300000
+  jpa:
+    # Sin Open Session in View: cada consulta se resuelve en el servicio (evita N+1 ocultos).
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    mongodb:
+      # Con autenticación. Si MongoDB no responde en 2 s, la petición falla rápido con un 503
+      # y el resto de la app sigue (serverSelectionTimeoutMS). 10 conexiones igualan al pool de PostgreSQL.
+      uri: ${MONGO_URI:mongodb://${MONGO_USER:reverso}:${MONGO_PASSWORD:sin-definir}@localhost:27017/reverso?authSource=admin&serverSelectionTimeoutMS=2000&connectTimeoutMS=2000&maxPoolSize=10}
+      # Los índices se declaran en los documentos y los crea MongoConfig cuando la app está lista.
+      auto-index-creation: false
+  mvc:
+    problemdetails:
+      enabled: true
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+reverso:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiracion: 8h
+  cors:
+    origenes: ${CORS_ORIGENES:http://localhost:5173,http://127.0.0.1:5173}
+  ia:
+    # Plan gratis: modelo abierto en Ollama, en este mismo equipo.
+    local:
+      url: ${IA_LOCAL_URL:http://localhost:11434}
+      modelo: ${IA_LOCAL_MODELO:gemma4:e2b}
+      espera: ${IA_LOCAL_ESPERA:170s}
+    # Plan premium: proveedor pagado con API «chat completions». Vacío = apagado.
+    premium:
+      url: ${IA_PREMIUM_URL:}
+      modelo: ${IA_PREMIUM_MODELO:}
+      clave: ${IA_PREMIUM_CLAVE:}
+      codigo: ${IA_PREMIUM_CODIGO:}
+    limites:
+      gratis-estudiante: 15
+      gratis-docente: 5
+      premium-estudiante: 60
+      premium-docente: 40
+  semilla:
+    habilitada: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

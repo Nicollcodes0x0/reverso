@@ -1,0 +1,100 @@
+# Levanta todo REVERSO con un comando:      docker compose up --build
+# Con la IA gratis (descarga el modelo):    docker compose --profile ia up --build
+# Credenciales en el archivo .env (copia .env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reverso
+      POSTGRES_USER: ${DB_USER:-reverso}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-reverso} -d reverso"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Conversaciones del tutor y trazas de Robi. Con usuario y clave, y con poca memoria de caché
+  # para que quepa junto a la IA en un equipo de 16 GB.
+  mongo:
+    image: mongo:8.0
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-reverso}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Define MONGO_PASSWORD en el archivo .env}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - datos-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # IA gratis en este mismo equipo. Es opcional: sin ella el tutor usa las preguntas del docente.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ia]
+    environment:
+      OLLAMA_KEEP_ALIVE: 10m
+      OLLAMA_NUM_PARALLEL: 1
+    volumes:
+      - datos-ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Descarga el modelo la primera vez y termina.
+  ollama-modelo:
+    image: ollama/ollama:latest
+    profiles: [ia]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${IA_LOCAL_MODELO:-gemma4:e2b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:postgresql://db:5432/reverso
+      DB_USER: ${DB_USER:-reverso}
+      DB_PASSWORD: ${DB_PASSWORD}
+      MONGO_URI: mongodb://${MONGO_USER:-reverso}:${MONGO_PASSWORD}@mongo:27017/reverso?authSource=admin&serverSelectionTimeoutMS=2000&connectTimeoutMS=2000&maxPoolSize=10
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el archivo .env}
+      CORS_ORIGENES: http://localhost:8081
+      IA_LOCAL_URL: ${IA_LOCAL_URL:-http://ollama:11434}
+      IA_LOCAL_MODELO: ${IA_LOCAL_MODELO:-gemma4:e2b}
+      IA_PREMIUM_URL: ${IA_PREMIUM_URL:-}
+      IA_PREMIUM_MODELO: ${IA_PREMIUM_MODELO:-}
+      IA_PREMIUM_CLAVE: ${IA_PREMIUM_CLAVE:-}
+      IA_PREMIUM_CODIGO: ${IA_PREMIUM_CODIGO:-}
+    # MongoDB no es condición para arrancar: si falla, el resto de la app funciona igual.
+    depends_on:
+      db:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  datos-postgres:
+  datos-mongo:
+  datos-ollama:

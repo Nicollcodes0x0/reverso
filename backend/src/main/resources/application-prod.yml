@@ -1,0 +1,16 @@
+# Perfil de producción: el esquema se valida (no se modifica) y no hay datos semilla.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  data:
+    mongodb:
+      # Conexión cifrada (TLS) obligatoria en producción.
+      ssl:
+        enabled: ${MONGO_TLS:true}
+springdoc:
+  swagger-ui:
+    enabled: false
+reverso:
+  semilla:
+    habilitada: false
