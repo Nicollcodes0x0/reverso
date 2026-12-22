@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@import "@fontsource/fredoka/500.css";
+@import "@fontsource/fredoka/600.css";
+@import "@fontsource/fredoka/700.css";
+@import "@fontsource/lexend/400.css";
+@import "@fontsource/lexend/500.css";
+@import "@fontsource/lexend/600.css";
+
+/* Tema del estudiante (oscuro): se activa con data-tema="oscuro" en el layout. */
+@custom-variant oscuro (&:where([data-tema=oscuro], [data-tema=oscuro] *));
+
+/* Tokens del sistema de diseño (mismos nombres que la colección «REVERSO · Tokens» de Figma). */
+@theme {
+  --font-titulo: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Lexend", system-ui, sans-serif;
+
+  --color-noche: #0E0B2B;
+  --color-superficie: #1B1646;
+  --color-superficie-2: #2A2366;
+  --color-borde: #3D3590;
+  --color-violeta: #7C5CFF;
+  --color-violeta-claro: #A996FF;
+  --color-cian: #2EE6D6;
+  --color-amarillo: #FFD23F;
+  --color-coral: #FF7A93;
+  --color-verde: #3DDC84;
+  --color-texto-2: #BDB6EE;
+  --color-oscuro: #16123A;
+  --color-oscuro-2: #5B5880;
+  --color-docente-fondo: #F5F4FB;
+  --color-docente-borde: #E3E0F2;
+  --color-violeta-suave: #EEEAFF;
+  --color-coral-suave: #FFE9EE;
+  --color-cian-suave: #DDFBF8;
+  --color-violeta-oscuro: #5A3FE0;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --shadow-elevada: 0 12px 32px -12px rgb(22 18 58 / 0.35);
+  --shadow-brillo: 0 8px 28px -6px rgb(124 92 255 / 0.75);
+  --shadow-suave: 0 2px 10px rgb(22 18 58 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans antialiased;
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    @apply font-titulo;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cian);
+    outline-offset: 2px;
+  }
+}
+
+/* Fondo nocturno del mundo del estudiante (como en Figma: violeta arriba a la derecha). */
+.cielo {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgb(124 92 255 / 0.35), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(46 230 214 / 0.18), transparent 60%),
+    var(--color-noche);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Texto de «ceja» sobre los títulos (MISIÓN 1 · MERCADO). */
+.ceja {
+  font-family: var(--font-titulo);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Arte del mundo: imagen a pantalla completa con oscurecido inferior. */
+.degradado-arte {
+  background: linear-gradient(180deg, transparent 45%, rgb(14 11 43 / 0.85) 85%, var(--color-noche));
+}
+
+/* ---------- Mundo inmersivo: animaciones de los personajes ---------- */
+
+/* Salto (retrato del robot cuando está feliz). */
+@keyframes saltar {
+  0% { transform: translateY(0) scale(1.05, 0.92); }
+  30% { transform: translateY(-38%) scale(0.96, 1.06); }
+  60% { transform: translateY(-38%) scale(1, 1); }
+  100% { transform: translateY(0) scale(1.06, 0.92); }
+}
+.saltando:not(.marioneta) { animation: saltar 0.6s cubic-bezier(.3,.7,.4,1) 1; }
+
+/* Balanceo de los personajes del mundo cuando celebran. */
+@keyframes mecer {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  25% { transform: rotate(-8deg) translateY(-6%); }
+  75% { transform: rotate(8deg) translateY(-6%); }
+}
+.meciendo { animation: mecer 0.9s ease-in-out infinite; transform-origin: bottom center; }
+
+/* Flotar (personajes y marcadores del mapa). */
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.flotando { animation: flotar 3s ease-in-out infinite; }
+
+/* Sacudón cuando Robi se confunde o un personaje está enojado. */
+@keyframes sacudir {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  40% { transform: translateX(6px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(4px) rotate(2deg); }
+}
+.sacudiendo { animation: sacudir 0.55s ease-in-out 2; }
+
+/* Entrada de paneles y escenas. */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.aparece { animation: aparecer 0.45s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes llegar {
+  0% { opacity: 0; transform: translate(-50%, -30px) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  25% { transform: translate(-50%, 0) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+.cartel-llegada { animation: llegar 2.2s ease-out both; }
+
+/* Polvo al caminar. */
+@keyframes polvo {
+  from { opacity: 0.7; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.6) translateY(-6px); }
+}
+.polvo { animation: polvo 0.5s ease-out both; }
+
+/* Confeti. */
+@keyframes confeti {
+  0% { transform: translateY(-10vh) rotate(0); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+}
+.confeti { animation: confeti linear both; }
+
+/* Zoom al entrar a un lugar desde el mapa. */
+@keyframes entrar-lugar {
+  to { transform: scale(2.4); opacity: 0; filter: blur(4px); }
+}
+.entrando-lugar { animation: entrar-lugar 0.7s ease-in both; }
+
+/* Puntos mientras el tutor escribe. */
+@keyframes punto {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+.puntos { display: inline-flex; gap: 4px; }
+.puntos i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-cian); animation: punto 1.2s ease-in-out infinite; }
+.puntos i:nth-child(2) { animation-delay: 0.15s; }
+.puntos i:nth-child(3) { animation-delay: 0.3s; }
+
+.modal[open] { animation: aparecer 0.3s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ---------- Marioneta 2D de Robi y Rubí ----------
+   Cada pieza gira en su articulación (transform-origin en píxeles del dibujo).
+   Solo se animan transform y opacity: las resuelve la tarjeta gráfica y no pesa. */
+.marioneta { overflow: visible; }
+.marioneta-robi {
+  --cuello: 155px 208px; --codo-d: 230px 254px; --codo-i: 48px 287px; --cadera-i: 118px 356px; --cadera-d: 172px 356px;
+}
+.marioneta-rubi {
+  --cuello: 146px 208px; --codo-d: 204px 284px; --codo-i: 0 0; --cadera-i: 128px 326px; --cadera-d: 184px 334px;
+}
+.marioneta .cabeza { transform-origin: var(--cuello); }
+.marioneta .antebrazoD { transform-origin: var(--codo-d); }
+.marioneta .antebrazoI { transform-origin: var(--codo-i); }
+.marioneta .piernaI { transform-origin: var(--cadera-i); }
+.marioneta .piernaD { transform-origin: var(--cadera-d); }
+/* Las coletas de Rubí siguen a la cabeza y además se mecen. */
+.marioneta .coletaI { transform-origin: 96px 60px; }
+.marioneta .coletaD { transform-origin: 214px 62px; }
+.marioneta .cuerpo { transform-origin: 150px 510px; }
+.marioneta .sombra { transform-origin: 150px 512px; }
+
+@keyframes girar { from { transform: rotate(var(--desde)); } to { transform: rotate(var(--hasta)); } }
+@keyframes parpadear { 0%, 94%, 100% { opacity: 0; } 95.5%, 98% { opacity: 1; } }
+.marioneta .parpado { opacity: 0; animation: parpadear 4.2s linear infinite; }
+
+/* Reposo: respira, mira a los lados y mueve la mano. */
+@keyframes inflar { from { transform: scale(1, 1); } to { transform: scale(1.008, 0.988); } }
+.respirando .cuerpo { animation: inflar 1.5s ease-in-out infinite alternate; }
+.respirando :is(.cabeza, .coletaI, .coletaD) { --desde: -1.5deg; --hasta: 2deg; animation: girar 2.3s ease-in-out infinite alternate; }
+.respirando .antebrazoD { --desde: -3deg; --hasta: 5deg; animation: girar 1.9s ease-in-out infinite alternate; }
+.respirando .antebrazoI { --desde: 2deg; --hasta: -3deg; animation: girar 2.1s ease-in-out infinite alternate; }
+
+/* Caminata: las piernas y los brazos alternan; el cuerpo sube en cada paso. */
+@keyframes rebotar { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-9px) rotate(1deg); } }
+.caminando .cuerpo { animation: rebotar 0.2s ease-in-out infinite alternate; }
+.caminando .piernaI { --desde: 13deg; --hasta: -11deg; animation: girar 0.4s ease-in-out infinite alternate; }
+.caminando .piernaD { --desde: -13deg; --hasta: 11deg; animation: girar 0.4s ease-in-out infinite alternate; }
+.caminando .antebrazoI { --desde: -14deg; --hasta: 12deg; animation: girar 0.4s ease-in-out infinite alternate; }
+.caminando .antebrazoD { --desde: 14deg; --hasta: -8deg; animation: girar 0.4s ease-in-out infinite alternate; }
+.caminando .cabeza { --desde: -2deg; --hasta: 2deg; animation: girar 0.4s ease-in-out infinite alternate; }
+.caminando .coletaI { --desde: -7deg; --hasta: 8deg; animation: girar 0.4s ease-in-out infinite alternate; }
+.caminando .coletaD { --desde: 7deg; --hasta: -8deg; animation: girar 0.4s ease-in-out infinite alternate; }
+
+/* Baile: cadera a los lados, cabeza al contrario y brazos arriba. */
+@keyframes bailar {
+  0%, 100% { transform: translate(-9px, 0) rotate(-4deg); }
+  25%, 75% { transform: translate(0, -16px) rotate(0); }
+  50% { transform: translate(9px, 0) rotate(4deg); }
+}
+.bailando .cuerpo { animation: bailar 0.96s ease-in-out infinite; }
+.bailando .cabeza { --desde: 7deg; --hasta: -7deg; animation: girar 0.48s ease-in-out infinite alternate; }
+.bailando .antebrazoD { --desde: -22deg; --hasta: 14deg; animation: girar 0.24s ease-in-out infinite alternate; }
+.bailando .antebrazoI { --desde: 24deg; --hasta: -8deg; animation: girar 0.48s ease-in-out infinite alternate; }
+.bailando .piernaI { --desde: 9deg; --hasta: -3deg; animation: girar 0.48s ease-in-out infinite alternate; }
+.bailando .piernaD { --desde: 3deg; --hasta: -9deg; animation: girar 0.48s ease-in-out infinite alternate; }
+.bailando .coletaI { --desde: 14deg; --hasta: -10deg; animation: girar 0.48s ease-in-out infinite alternate; }
+.bailando .coletaD { --desde: 10deg; --hasta: -14deg; animation: girar 0.48s ease-in-out infinite alternate; }
+
+/* Salto. */
+@keyframes salto {
+  0%, 100% { transform: scale(1.05, 0.92); }
+  35%, 60% { transform: translateY(-150px) scale(0.98, 1.04); }
+}
+@keyframes sombra-salto { 0%, 100% { transform: scale(1); } 35%, 60% { transform: scale(0.55); } }
+.marioneta.saltando .cuerpo { animation: salto 0.6s cubic-bezier(.3,.7,.4,1) 1; }
+.marioneta.saltando .sombra { animation: sombra-salto 0.6s cubic-bezier(.3,.7,.4,1) 1; }
+.marioneta.saltando .piernaI { --desde: 0deg; --hasta: 16deg; animation: girar 0.3s ease-out 2 alternate; }
+.marioneta.saltando .piernaD { --desde: 0deg; --hasta: -16deg; animation: girar 0.3s ease-out 2 alternate; }
+.marioneta.saltando .coletaI { --desde: 0deg; --hasta: 22deg; animation: girar 0.3s ease-out 2 alternate; }
+.marioneta.saltando .coletaD { --desde: 0deg; --hasta: -22deg; animation: girar 0.3s ease-out 2 alternate; }
+
+/* Saludo: mueve la mano y ladea la cabeza. Rubí levanta el antebrazo. */
+.saludando .cabeza { --desde: -2deg; --hasta: 5deg; animation: girar 1.2s ease-in-out infinite alternate; }
+.saludando .antebrazoD { --desde: -14deg; --hasta: 16deg; animation: girar 0.32s ease-in-out infinite alternate; }
+.marioneta-rubi.saludando .antebrazoD { --desde: -92deg; --hasta: -122deg; }
+.saludando .coletaI { --desde: -4deg; --hasta: 6deg; animation: girar 1.2s ease-in-out infinite alternate; }
+.saludando .coletaD { --desde: 4deg; --hasta: -6deg; animation: girar 1.2s ease-in-out infinite alternate; }
